@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<title>Big M 모건 ∞ UNIVERSAL CORE</title>
+<style>
+:root{--cyber:#00fff7;--void:#000005}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--void);color:var(--cyber);font-family:Courier;padding:1rem;height:100vh;display:flex;align-items:center;justify-content:center}
+.terminal{background:rgba(0,255,247,0.05);border:1px solid var(--cyber);border-radius:10px;padding:1.5rem;max-width:400px;width:100%}
+input{background:transparent;border:1px solid var(--cyber);color:var(--cyber);padding:0.8rem;width:100%;margin:0.5rem 0;border-radius:5px}
+.btn{background:var(--cyber);color:var(--void);border:none;padding:0.8rem 1.5rem;border-radius:5px;cursor:pointer}
+.btn:hover{filter:brightness(1.2)}
+.hidden{display:none}
+a{color:var(--cyber);text-decoration:none;padding:0.5rem;display:block;border:1px solid var(--cyber);margin:0.5rem 0;border-radius:5px}
+a:hover{background:rgba(0,255,247,0.1)}
+</style>
+</head>
+<body>
+
+<!-- Écran d'accueil -->
+<div id="home" class="terminal">
+  <h1>🔮 UNIVERSAL CORE</h1>
+  <input type="password" id="pin" maxlength="4" placeholder="PIN QUANTIQUE (2243)" inputmode="numeric"/>
+  <button class="btn" onclick="unlock()">DÉVERROUILLER</button>
+</div>
+
+<!-- Éditeur de liens -->
+<div id="editor" class="terminal hidden">
+  <h2>🧬 ÉDITEUR QUANTIQUE</h2>
+  <form id="form" onsubmit="save(event)">
+    <input name="instagram" placeholder="🔗 Instagram"/>
+    <input name="youtube" placeholder="🔗 YouTube"/>
+    <input name="email" type="email" placeholder="📧 Email"/>
+    <input name="twitter" placeholder="🐦 Twitter"/>
+    <button type="submit" class="btn">💾 SAUVEGARDER</button>
+  </form>
+  <button class="btn" onclick="exportQR()">📤 EXPORT QR</button>
+  <button class="btn" onclick="exportDNA()">🧬 EXPORT ADN</button>
+  <button class="btn" onclick="exportNFC()">📱 EXPORT NFC</button>
+</div>
+
+<!-- Affichage des liens -->
+<div id="display" class="terminal hidden">
+  <h2>🔗 PORTAIL QUANTIQUE</h2>
+  <div id="container"></div>
+  <button class="btn" onclick="edit()">⚙️ ÉDITER</button>
+</div>
+
+<script>
+// 🔐 Configuration
+const PIN = '2243';
+const STORAGE_KEY = 'quantum_links';
+
+// 🔓 Déverrouillage
+function unlock() {
+  if (document.getElementById('pin').value === PIN) {
+    document.getElementById('home').classList.add('hidden');
+    loadData();
+  }
+}
+
+// 💾 Sauvegarde
+function save(e) {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target).entries());
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  localStorage.setItem('encrypted', btoa(JSON.stringify(data) + PIN));
+  loadData();
+}
+
+// 📂 Chargement
+function loadData() {
+  const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  const container = document.getElementById('container');
+  container.innerHTML = '';
+  
+  if (Object.keys(data).length === 0) {
+    document.getElementById('editor').classList.remove('hidden');
+  } else {
+    document.getElementById('display').classList.remove('hidden');
+    for (const [key, value] of Object.entries(data)) {
+      if (!value) continue;
+      const link = document.createElement('a');
+      link.href = value;
+      link.target = '_blank';
+      link.textContent = `${key.toUpperCase()}: ${value}`;
+      container.appendChild(link);
+    }
+  }
+}
+
+// 🔄 Navigation
+function edit() {
+  document.getElementById('display').classList.add('hidden');
+  document.getElementById('editor').classList.remove('hidden');
+  const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  Object.entries(data).forEach(([k, v]) => {
+    const input = document.querySelector(`[name="${k}"]`);
+    if (input) input.value = v;
+  });
+}
+
+// 📤 Exports
+function exportQR() {
+  const data = btoa(JSON.stringify(JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')));
+  prompt('QR DATA:', `BEGIN:BIGM\n${data}\nEND:BIGM`);
+}
+
+function exportDNA() {
+  const data = JSON.stringify(JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+  const dna = data.replace(/./g, c => 'ACGT'[c.charCodeAt(0) % 4]);
+  prompt('DNA SEQUENCE:', dna);
+}
+
+function exportNFC() {
+  if ('NDEFReader' in window) {
+    const data = JSON.stringify(JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+    navigator.nfc?.write?.(data) || alert('NFC non supporté');
+  } else {
+    alert('NFC non supporté');
+  }
+}
+
+// 🚀 Bootstrap
+document.addEventListener('DOMContentLoaded', () => {
+  if (localStorage.getItem(STORAGE_KEY)) {
+    document.getElementById('home').classList.add('hidden');
+    loadData();
+  }
+});
+
+// 📡 Service Worker (offline)
+navigator.serviceWorker?.register('data:application/javascript,console.log("core")');
+</script>
+</body>
+</html>
